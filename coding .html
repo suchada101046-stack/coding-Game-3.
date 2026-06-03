@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>School Coding Adventure</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =========================
+     START SCREEN
+========================= -->
+<div id="startScreen">
+
+    <div class="start-card">
+
+        <h1>🎒 School Coding Adventure</h1>
+
+        <p>
+            ช่วยน้องไปโรงเรียนด้วยการเรียงบล็อกคำสั่ง
+        </p>
+
+        <button id="startBtn">
+            ▶ เริ่มเกม
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     GAME SCREEN
+========================= -->
+<div id="gameScreen" class="hidden">
+
+    <!-- TOP BAR -->
+    <div id="topBar">
+
+        <div id="levelBox">
+            ด่าน <span id="levelNumber">1</span>
+        </div>
+
+        <div id="starBox">
+            ⭐ <span id="starCount">0</span>
+        </div>
+
+    </div>
+
+    <!-- MAP -->
+    <div id="gameMap">
+
+        <!-- บ้าน -->
+        <div id="house">
+            🏠
+        </div>
+
+        <!-- โรงเรียน -->
+        <div id="school">
+            🏫
+        </div>
+
+        <!-- ตัวละคร -->
+        <div id="player">
+
+            <div class="face">
+                😊
+            </div>
+
+        </div>
+
+        <!-- ดาว -->
+        <div id="starsLayer"></div>
+
+        <!-- อุปสรรค -->
+        <div id="obstaclesLayer"></div>
+
+        <!-- ต้นไม้ -->
+        <div id="decorLayer"></div>
+
+    </div>
+
+    <!-- CODING PANEL -->
+    <div id="codingPanel">
+
+        <h2>Coding Blocks</h2>
+
+        <!-- TOOLBOX -->
+        <div id="toolbox">
+
+            <div class="block move" draggable="true" data-cmd="up">
+                ⬆️
+            </div>
+
+            <div class="block move" draggable="true" data-cmd="down">
+                ⬇️
+            </div>
+
+            <div class="block move" draggable="true" data-cmd="left">
+                ⬅️
+            </div>
+
+            <div class="block move" draggable="true" data-cmd="right">
+                ➡️
+            </div>
+
+            <div class="block jump" draggable="true" data-cmd="jump">
+                🦘
+            </div>
+
+        </div>
+
+        <!-- DROP AREA -->
+        <div id="programArea">
+
+            <h3>วางคำสั่งที่นี่</h3>
+
+            <div id="programBlocks"></div>
+
+        </div>
+
+        <!-- BUTTONS -->
+        <div id="actionButtons">
+
+            <button id="runBtn">
+                ▶ RUN
+            </button>
+
+            <button id="clearBtn">
+                🗑 CLEAR
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     WIN SCREEN
+========================= -->
+<div id="winScreen" class="hidden">
+
+    <div class="resultCard">
+
+        <h1>🎉 ผ่านด่านแล้ว</h1>
+
+        <p>
+            เก่งมาก! ไปถึงโรงเรียนสำเร็จ
+        </p>
+
+        <div id="earnedStars">
+            ⭐⭐⭐
+        </div>
+
+        <button id="nextLevelBtn">
+            ด่านถัดไป
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     GAME OVER
+========================= -->
+<div id="failScreen" class="hidden">
+
+    <div class="resultCard">
+
+        <h1>😢 ลองใหม่อีกครั้ง</h1>
+
+        <p>
+            ตัวละครชนอุปสรรค
+        </p>
+
+        <button id="retryBtn">
+            เล่นใหม่
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     AUDIO
+========================= -->
+
+<audio id="bgm" loop>
+    <source src="audio/bgm.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="coinSound">
+    <source src="audio/star.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="winSound">
+    <source src="audio/win.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="jumpSound">
+    <source src="audio/jump.mp3" type="audio/mpeg">
+</audio>
+
+<script src="game.js"></script>
+
+</body>
+</html>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Comic Sans MS",sans-serif;
+}
+
+body{
+overflow:hidden;
+background:#87ceeb;
+}
+
+/* =====================
+   HIDDEN
+===================== */
+.hidden{
+display:none !important;
+}
+
+/* =====================
+   START SCREEN
+===================== */
+#startScreen{
+position:fixed;
+inset:0;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:
+linear-gradient(
+180deg,
+#7fd3ff 0%,
+#9ee8ff 50%,
+#7ed957 50%,
+#65c74f 100%
+);
+
+z-index:1000;
+}
+
+.start-card{
+
+background:white;
+
+width:500px;
+max-width:90%;
+
+padding:40px;
+
+border-radius:25px;
+
+text-align:center;
+
+box-shadow:0 10px 25px rgba(0,0,0,.25);
+
+}
+
+.start-card h1{
+font-size:42px;
+margin-bottom:20px;
+color:#ff7a00;
+}
+
+.start-card p{
+font-size:22px;
+margin-bottom:30px;
+}
+
+#startBtn{
+
+padding:15px 40px;
+
+font-size:24px;
+
+border:none;
+
+border-radius:15px;
+
+background:#ffb300;
+
+cursor:pointer;
+
+font-weight:bold;
+
+}
+
+#startBtn:hover{
+transform:scale(1.05);
+}
+
+/* =====================
+   GAME SCREEN
+===================== */
+
+#gameScreen{
+
+width:100vw;
+height:100vh;
+
+display:flex;
+flex-direction:column;
+
+}
+
+/* =====================
+   TOP BAR
+===================== */
+
+#topBar{
+
+height:70px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:0 20px;
+
+background:#ffffff;
+
+box-shadow:0 2px 8px rgba(0,0,0,.15);
+
+z-index:50;
+
+}
+
+#levelBox,
+#starBox{
+
+font-size:28px;
+font-weight:bold;
+
+}
+
+/* =====================
+   MAP
+===================== */
+
+#gameMap{
+
+position:relative;
+
+flex:1;
+
+overflow:hidden;
+
+background:
+linear-gradient(
+180deg,
+#87d7ff 0%,
+#87d7ff 55%,
+#79c850 55%,
+#79c850 100%
+);
+
+}
+
+/* ถนน */
+
+#gameMap::before{
+
+content:"";
+
+position:absolute;
+
+left:50%;
+
+transform:translateX(-50%);
+
+width:240px;
+
+height:100%;
+
+background:#6b6b6b;
+
+}
+
+#gameMap::after{
+
+content:"";
+
+position:absolute;
+
+left:50%;
+
+transform:translateX(-50%);
+
+width:10px;
+
+height:100%;
+
+background:
+repeating-linear-gradient(
+to bottom,
+white 0px,
+white 35px,
+transparent 35px,
+transparent 70px
+);
+
+}
+
+/* =====================
+   HOUSE
+===================== */
+
+#house{
+
+position:absolute;
+
+left:70px;
+bottom:40px;
+
+font-size:110px;
+
+z-index:3;
+
+}
+
+/* =====================
+   SCHOOL
+===================== */
+
+#school{
+
+position:absolute;
+
+right:70px;
+top:40px;
+
+font-size:120px;
+
+z-index:3;
+
+}
+
+/* =====================
+   PLAYER
+===================== */
+
+#player{
+
+position:absolute;
+
+width:70px;
+height:70px;
+
+left:120px;
+bottom:120px;
+
+z-index:20;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:58px;
+
+transition:
+left .3s linear,
+top .3s linear;
+
+}
+
+.face{
+
+animation:blink 3s infinite;
+
+}
+
+@keyframes blink{
+
+0%{
+transform:scaleY(1);
+}
+
+97%{
+transform:scaleY(1);
+}
+
+98%{
+transform:scaleY(.1);
+}
+
+100%{
+transform:scaleY(1);
+}
+
+}
+
+.walk{
+
+animation:walk .25s infinite;
+}
+
+@keyframes walk{
+
+0%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(-8px);
+}
+
+100%{
+transform:translateY(0px);
+}
+
+}
+
+/* =====================
+   STARS
+===================== */
+
+.star{
+
+position:absolute;
+
+font-size:45px;
+
+animation:spin 2s linear infinite;
+
+}
+
+@keyframes spin{
+
+0%{
+transform:rotate(0deg);
+}
+
+100%{
+transform:rotate(360deg);
+}
+
+}
+
+/* =====================
+   TREES
+===================== */
+
+.tree{
+
+position:absolute;
+
+font-size:70px;
+
+}
+
+/* =====================
+   OBSTACLE
+===================== */
+
+.obstacle{
+
+position:absolute;
+
+font-size:65px;
+
+}
+
+/* =====================
+   CODING PANEL
+===================== */
+
+#codingPanel{
+
+height:260px;
+
+background:#f6f6f6;
+
+border-top:4px solid #ddd;
+
+padding:10px;
+
+display:flex;
+flex-direction:column;
+
+}
+
+#codingPanel h2{
+
+text-align:center;
+margin-bottom:10px;
+
+}
+
+/* =====================
+   TOOLBOX
+===================== */
+
+#toolbox{
+
+display:flex;
+
+justify-content:center;
+
+gap:10px;
+
+margin-bottom:10px;
+
+}
+
+.block{
+
+width:70px;
+height:70px;
+
+display:flex;
+
+align-items:center;
+justify-content:center;
+
+font-size:34px;
+
+border-radius:15px;
+
+cursor:grab;
+
+user-select:none;
+
+box-shadow:0 2px 6px rgba(0,0,0,.2);
+
+}
+
+.move{
+background:#ffe082;
+}
+
+.jump{
+background:#80deea;
+}
+
+/* =====================
+   PROGRAM AREA
+===================== */
+
+#programArea{
+
+flex:1;
+
+background:white;
+
+border:3px dashed #aaa;
+
+border-radius:15px;
+
+padding:10px;
+
+overflow-x:auto;
+
+}
+
+#programArea h3{
+
+text-align:center;
+margin-bottom:10px;
+
+}
+
+#programBlocks{
+
+display:flex;
+
+gap:10px;
+
+min-height:80px;
+
+padding:5px;
+
+}
+
+/* =====================
+   ACTION BUTTONS
+===================== */
+
+#actionButtons{
+
+display:flex;
+
+justify-content:center;
+
+gap:15px;
+
+margin-top:10px;
+
+}
+
+#runBtn,
+#clearBtn{
+
+padding:12px 25px;
+
+font-size:22px;
+
+border:none;
+
+border-radius:15px;
+
+cursor:pointer;
+
+font-weight:bold;
+
+}
+
+#runBtn{
+background:#4caf50;
+color:white;
+}
+
+#clearBtn{
+background:#e53935;
+color:white;
+}
+
+/* =====================
+   RESULT SCREENS
+===================== */
+
+#winScreen,
+#failScreen{
+
+position:fixed;
+inset:0;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:rgba(0,0,0,.7);
+
+z-index:999;
+
+}
+
+.resultCard{
+
+background:white;
+
+padding:40px;
+
+border-radius:25px;
+
+text-align:center;
+
+width:500px;
+max-width:90%;
+
+}
+
+.resultCard h1{
+
+font-size:42px;
+
+margin-bottom:20px;
+
+}
+
+.resultCard p{
+
+font-size:24px;
+
+margin-bottom:20px;
+
+}
+
+#earnedStars{
+
+font-size:60px;
+
+margin-bottom:20px;
+
+}
+
+#nextLevelBtn,
+#retryBtn{
+
+padding:15px 35px;
+
+font-size:22px;
+
+border:none;
+
+border-radius:15px;
+
+cursor:pointer;
+
+background:#ffb300;
+
+font-weight:bold;
+
+}
+
+/* =====================
+   MOBILE
+===================== */
+
+@media(max-width:768px){
+
+#codingPanel{
+height:300px;
+}
+
+.block{
+
+width:60px;
+height:60px;
+
+font-size:28px;
+
+}
+
+#player{
+font-size:50px;
+}
+
+#school{
+font-size:90px;
+}
+
+#house{
+font-size:90px;
+}
+
+}
+
+/* ==================================
+   SCHOOL CODING ADVENTURE
+   PART 1
+================================== */
+
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+
+const winScreen = document.getElementById("winScreen");
+const failScreen = document.getElementById("failScreen");
+
+const startBtn = document.getElementById("startBtn");
+const runBtn = document.getElementById("runBtn");
+const clearBtn = document.getElemen
